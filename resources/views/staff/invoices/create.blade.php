@@ -70,7 +70,7 @@
                                            class="w-full rounded-lg border-gray-300 text-sm focus:border-red-500 focus:ring-red-500" required>
                                 </td>
                                 <td class="py-2 px-2">
-                                    <input type="number" min="0" step="0.01" :name="`items[${index}][unit_price]`" x-model.number="item.unit_price"
+                                    <input type="number" min="0" step="0.01" :name="`items[${index}][unit_price]`" x-model.number="item.unit_price" @focus="$el.select()"
                                            class="w-full rounded-lg border-gray-300 text-sm focus:border-red-500 focus:ring-red-500" required>
                                 </td>
                                 <td class="py-2 px-2">
@@ -109,7 +109,7 @@
                                 <option value="fixed">PKR</option>
                                 <option value="percent">%</option>
                             </select>
-                            <input id="discount_value" name="discount_value" type="number" min="0" step="0.01" x-model.number="discount_value" class="w-20 rounded-lg border-gray-300 text-sm text-right focus:border-red-500 focus:ring-red-500">
+                            <input id="discount_value" name="discount_value" type="number" min="0" step="0.01" x-model.number="discount_value" @focus="$el.select()" class="w-20 rounded-lg border-gray-300 text-sm text-right focus:border-red-500 focus:ring-red-500">
                         </div>
                     </div>
                     <div class="flex justify-between text-red-600" x-show="discountAmount > 0">
@@ -118,7 +118,7 @@
                     </div>
                     <div class="flex justify-between items-center text-gray-600">
                         <label for="tax">Tax (PKR)</label>
-                        <input id="tax" name="tax" type="number" min="0" step="0.01" x-model.number="tax" class="w-28 rounded-lg border-gray-300 text-sm text-right focus:border-red-500 focus:ring-red-500">
+                        <input id="tax" name="tax" type="number" min="0" step="0.01" x-model.number="tax" @focus="$el.select()" class="w-28 rounded-lg border-gray-300 text-sm text-right focus:border-red-500 focus:ring-red-500">
                     </div>
                     <div class="flex justify-between text-base font-bold text-gray-900 pt-2 border-t border-gray-200">
                         <span>Total</span>
