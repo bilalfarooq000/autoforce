@@ -174,8 +174,19 @@ class CleanupDuplicateDemoData extends Command
             }
         }
 
-        if ($bookings->isEmpty() && $vehicles->isEmpty() && $items->isEmpty()) {
-            $this->info('No QA-retest booking, QAT-% vehicle, or stray finding artifacts found.');
+        // A stray invoice added while live-verifying the new discount field.
+        $invoices = Invoice::whereHas('items', fn ($q) => $q->where('description', 'like', 'QA verify:%'))->get();
+
+        foreach ($invoices as $invoice) {
+            $this->line("Invoice {$invoice->invoice_number} (#{$invoice->id}) — ".($dryRun ? 'would delete' : 'deleting').' (and its items/payments via cascade).');
+
+            if (! $dryRun) {
+                $invoice->delete();
+            }
+        }
+
+        if ($bookings->isEmpty() && $vehicles->isEmpty() && $items->isEmpty() && $invoices->isEmpty()) {
+            $this->info('No QA-retest booking, QAT-% vehicle, or stray finding/invoice artifacts found.');
         }
     }
 
