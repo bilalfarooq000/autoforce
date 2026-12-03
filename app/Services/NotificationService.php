@@ -91,7 +91,7 @@ class NotificationService
         if ($isRealEmail) {
             try {
                 Mail::raw($message, function ($mail) use ($customer) {
-                    $mail->to($customer->email)->subject('AutoForce UK — Vehicle Update');
+                    $mail->to($customer->email)->subject('AutoForce PK — Vehicle Update');
                 });
                 $status = 'sent';
             } catch (\Throwable $e) {
@@ -134,7 +134,7 @@ class NotificationService
 
                 Mail::raw($message, function ($mail) use ($customer, $invoice, $pdf) {
                     $mail->to($customer->email)
-                        ->subject('AutoForce UK — Invoice '.$invoice->invoice_number)
+                        ->subject('AutoForce PK — Invoice '.$invoice->invoice_number)
                         ->attachData($pdf->output(), $invoice->invoice_number.'.pdf', ['mime' => 'application/pdf']);
                 });
                 $status = 'sent';

@@ -15,7 +15,7 @@ class Invoice extends Model
 
     protected $fillable = [
         'invoice_number', 'vehicle_id', 'customer_id', 'inspection_id',
-        'subtotal', 'tax', 'total', 'status', 'issued_at',
+        'subtotal', 'discount', 'tax', 'total', 'status', 'issued_at',
     ];
 
     protected function casts(): array

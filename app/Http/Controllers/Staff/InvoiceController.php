@@ -209,6 +209,8 @@ class InvoiceController extends Controller
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
             'items.*.warranty_months' => ['nullable', 'integer', 'min:0'],
             'tax' => ['nullable', 'numeric', 'min:0'],
+            'discount_type' => ['nullable', 'in:fixed,percent'],
+            'discount_value' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $subtotal = 0;
@@ -217,7 +219,13 @@ class InvoiceController extends Controller
         }
         $tax = $data['tax'] ?? 0;
 
-        if ($subtotal + $tax <= 0) {
+        $discountValue = $data['discount_value'] ?? 0;
+        $discount = ($data['discount_type'] ?? 'fixed') === 'percent'
+            ? $subtotal * ($discountValue / 100)
+            : $discountValue;
+        $discount = min(max($discount, 0), $subtotal);
+
+        if ($subtotal - $discount + $tax <= 0) {
             return back()->withInput()->withErrors(['items' => 'Invoice total can\'t be zero — check the item prices before issuing.']);
         }
 
@@ -227,8 +235,9 @@ class InvoiceController extends Controller
             'customer_id' => $customerId,
             'inspection_id' => $inspectionId,
             'subtotal' => $subtotal,
+            'discount' => $discount,
             'tax' => $tax,
-            'total' => $subtotal + $tax,
+            'total' => $subtotal - $discount + $tax,
             'status' => 'unpaid',
             'issued_at' => now(),
         ]);

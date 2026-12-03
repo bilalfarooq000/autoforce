@@ -42,6 +42,9 @@
             <div class="flex justify-end mt-4">
                 <div class="w-56 text-sm space-y-1">
                     <div class="flex justify-between"><span>Subtotal</span><span>PKR {{ number_format($invoice->subtotal) }}</span></div>
+                    @if ($invoice->discount > 0)
+                        <div class="flex justify-between text-red-600"><span>Discount</span><span>-PKR {{ number_format($invoice->discount) }}</span></div>
+                    @endif
                     <div class="flex justify-between"><span>Tax</span><span>PKR {{ number_format($invoice->tax) }}</span></div>
                     <div class="flex justify-between font-semibold text-base border-t pt-1"><span>Total</span><span>PKR {{ number_format($invoice->total) }}</span></div>
                     <div class="flex justify-between text-green-700"><span>Paid</span><span>PKR {{ number_format($invoice->amountPaid()) }}</span></div>

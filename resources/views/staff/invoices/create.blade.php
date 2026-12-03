@@ -103,6 +103,20 @@
                         <span x-text="formatMoney(subtotal)"></span>
                     </div>
                     <div class="flex justify-between items-center text-gray-600">
+                        <label for="discount_value">Discount</label>
+                        <div class="flex items-center gap-1">
+                            <select name="discount_type" x-model="discount_type" class="rounded-lg border-gray-300 text-xs focus:border-red-500 focus:ring-red-500">
+                                <option value="fixed">PKR</option>
+                                <option value="percent">%</option>
+                            </select>
+                            <input id="discount_value" name="discount_value" type="number" min="0" step="0.01" x-model.number="discount_value" class="w-20 rounded-lg border-gray-300 text-sm text-right focus:border-red-500 focus:ring-red-500">
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-red-600" x-show="discountAmount > 0">
+                        <span>Discount applied</span>
+                        <span x-text="'-' + formatMoney(discountAmount)"></span>
+                    </div>
+                    <div class="flex justify-between items-center text-gray-600">
                         <label for="tax">Tax (PKR)</label>
                         <input id="tax" name="tax" type="number" min="0" step="0.01" x-model.number="tax" class="w-28 rounded-lg border-gray-300 text-sm text-right focus:border-red-500 focus:ring-red-500">
                     </div>
@@ -125,6 +139,8 @@
             return {
                 items: initialItems,
                 tax: 0,
+                discount_type: 'fixed',
+                discount_value: 0,
                 addRow() {
                     this.items.push({ description: '', type: 'part', quantity: 1, unit_price: 0, warranty_months: null });
                 },
@@ -134,8 +150,15 @@
                 get subtotal() {
                     return this.items.reduce((sum, item) => sum + ((item.quantity || 0) * (item.unit_price || 0)), 0);
                 },
+                get discountAmount() {
+                    const raw = this.discount_type === 'percent'
+                        ? this.subtotal * ((this.discount_value || 0) / 100)
+                        : (this.discount_value || 0);
+
+                    return Math.min(Math.max(raw, 0), this.subtotal);
+                },
                 get total() {
-                    return this.subtotal + (this.tax || 0);
+                    return (this.subtotal - this.discountAmount) + (this.tax || 0);
                 },
                 formatMoney(value) {
                     return 'PKR ' + Number(value || 0).toLocaleString('en-PK', { maximumFractionDigits: 2 });
