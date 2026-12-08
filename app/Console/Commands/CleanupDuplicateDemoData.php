@@ -174,8 +174,10 @@ class CleanupDuplicateDemoData extends Command
             }
         }
 
-        // A stray invoice added while live-verifying the new discount field.
-        $invoices = Invoice::whereHas('items', fn ($q) => $q->where('description', 'like', 'QA verify:%'))->get();
+        // Stray invoices added while live-verifying the discount field and the
+        // discount/tax/unit-price "cursor inserts before the 0" bug fix.
+        $invoices = Invoice::whereHas('items', fn ($q) => $q->where('description', 'like', 'QA verify:%')
+            ->orWhere('description', 'like', 'Repro test item%'))->get();
 
         foreach ($invoices as $invoice) {
             $this->line("Invoice {$invoice->invoice_number} (#{$invoice->id}) — ".($dryRun ? 'would delete' : 'deleting').' (and its items/payments via cascade).');
